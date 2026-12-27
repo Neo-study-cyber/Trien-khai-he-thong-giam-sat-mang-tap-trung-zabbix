@@ -1,0 +1,67 @@
+zabbix_export:
+  version: '7.0'
+  host_groups:
+  - uuid: 274a45a326aa4ad385964cbc18dc65ba
+    name: Web node
+  - uuid: e89714469a9d42608ea301427e0e5ded
+    name: Windows hosts
+  - uuid: 6f6799aa69e844b4b3918f779f2abf08
+    name: Zabbix servers
+  hosts:
+  - host: web-node01
+    name: web-node01
+    templates:
+    - name: Linux by SNMP
+    groups:
+    - name: Web node
+    interfaces:
+    - ip: 192.168.207.130
+      interface_ref: if1
+    - type: SNMP
+      ip: 192.168.207.130
+      port: '161'
+      details:
+        version: SNMPV3
+        securityname: zbx_snmp_user
+        securitylevel: AUTHPRIV
+        authprotocol: SHA1
+        authpassphrase: '{$SNMP_AUTH}'
+        privprotocol: AES128
+        privpassphrase: '{$SNMP_PRIV}'
+      interface_ref: if2
+    items:
+    - name: Nginx status
+      type: SIMPLE
+      key: net.tcp.service[http,192.168.207.130,80]
+      delay: 30s
+      interface_ref: if1
+      triggers:
+      - expression: last(/web-node01/net.tcp.service[http,192.168.207.130,80])=0
+        name: Nginx is down
+        priority: HIGH
+    inventory_mode: DISABLED
+    macros:
+    - macro: '{$SNMP_AUTH}'
+      type: SECRET_TEXT
+    - macro: '{$SNMP_PRIV}'
+      type: SECRET_TEXT
+  - host: win-node01
+    name: win-node01
+    templates:
+    - name: Windows by Zabbix agent
+    groups:
+    - name: Windows hosts
+    interfaces:
+    - ip: 192.168.207.1
+      interface_ref: if1
+    inventory_mode: DISABLED
+  - host: Zabbix server
+    name: Zabbix server
+    templates:
+    - name: Linux by Zabbix agent
+    - name: Zabbix server health
+    groups:
+    - name: Zabbix servers
+    interfaces:
+    - interface_ref: if1
+    inventory_mode: DISABLED

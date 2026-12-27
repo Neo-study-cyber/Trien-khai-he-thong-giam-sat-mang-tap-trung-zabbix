@@ -1,0 +1,2 @@
+# /etc/sudoers.d/zabbix (chmod 440)
+zabbix ALL=(root) NOPASSWD: /usr/bin/systemctl start nginx
